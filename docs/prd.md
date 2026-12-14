@@ -82,6 +82,10 @@ create index cards_deck_id_idx on cards (deck_id);
 -- No policies: only the server (secret key) can read or write.
 alter table decks enable row level security;
 alter table cards enable row level security;
+
+-- Newer Supabase projects don't auto-grant table privileges to the API roles.
+-- Grant only the server's role; anon/authenticated (the browser) get nothing.
+grant select, insert, update, delete on table decks, cards to service_role;
 ```
 
 ## 5. Leitner rules (exact)
