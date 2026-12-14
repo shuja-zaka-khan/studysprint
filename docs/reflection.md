@@ -1,28 +1,33 @@
 # Reflection
 
 **1. Which /grill-me recommendation did you disagree with, and why?**
-Q8 recommended keeping "delete a deck" out of the MVP as a stretch goal. I disagreed and made it its own
-ticket: delete deck is core usability for a study app, since without it test decks and finished subjects
-pile up with no way to clean them, and the cascade delete plus a confirm step made it a small, safe slice.
+The grilling recommended leaving "delete a deck" out of the MVP as a stretch goal. I disagreed because users
+expect it: any app that lets you create something has to let you remove it, or it feels broken. A study app
+where a typo'd or finished deck can never go away fails that basic expectation, so delete became its own
+ticket, with a confirm step so it can't happen by accident.
 
 **2. What did you cut from scope, and why?**
-Login and per-user data, editing decks or cards, typed answers, date-based spaced repetition, and any
-statistics. Each one is a feature of its own (auth, fuzzy answer matching, time zones and clock-mocked
-tests), and in a 2-hour budget a small app that is tested, committed and live beats a bigger one that isn't.
+Login and per-user data, editing decks or cards, typed answers, date-based scheduling ("due tomorrow") and
+statistics. The main reason was the time budget: with two hours, I would rather ship a small app that is
+tested, committed and live than a bigger one that is half finished. Every cut is listed in the PRD's
+out-of-scope section, so it is a decision on record rather than something forgotten.
 
 **3. Name one bug or mistake that a test or git diff caught (or would have caught).**
-`npm run build` caught that I had exported a constant from a `"use server"` file, which Next.js forbids
-(only async functions may be exported); `next dev` had not complained. Separately, the
-"does not mutate the input array" test guards `orderForStudy`, because `Array.sort` sorts in place and
-would silently reorder the cards passed in as React props.
+The `/code-review` pass flagged that card length was checked with JavaScript's `.length`, which counts
+UTF-16 units, while Postgres `char_length` counts characters, so a card of 150 emoji was rejected as "over
+200 characters". I wrote the test first ("accepts a card side of 200 emoji"), watched it fail, then changed
+the validator to count characters and it passed. Without that test the app and the database would have
+disagreed about the same rule, and nobody would have noticed until a user typed emoji.
 
 **4. What's the difference between your CLAUDE.md rules and a skill like tdd?**
-CLAUDE.md is always-on project context: the constraints for this repo (secret key server-only, 200-character
-limit, ask before adding packages) loaded into every session. A skill like `tdd` is an on-demand, reusable
-procedure (how to work: red, green, refactor) that is pulled in only when the task fits and works the same
-in any project.
+CLAUDE.md says *what* must be true in this project: the secret key stays server-only, card sides are 1–200
+characters, ask before adding a package, one ticket at a time. A skill like `tdd` says *how* to work: write
+a failing test, make it pass, then refactor. The rules are this repo's constraints; the skill is a reusable
+way of working that I can apply to any task, here or in another project.
 
 **5. Why must .env.local never be committed, and where do the keys live in production?**
-It holds `SUPABASE_SECRET_KEY`, which bypasses row level security and can read, change or delete every row;
-in a public repo bots find such keys within minutes. Locally it stays in the git-ignored `.env.local`; in
-production the keys are Vercel environment variables, injected at build and run time and never in the repo.
+Code and secrets have different jobs and different owners. The repo holds code and configuration that anyone
+on the team may read, so it must never hold `SUPABASE_SECRET_KEY`, which bypasses row level security and can
+change or delete every row. Locally the key sits in the git-ignored `.env.local`; in production it lives in
+Vercel's environment variables and is injected at run time. That separation also means each environment can
+have its own key, rotated without touching the code.
