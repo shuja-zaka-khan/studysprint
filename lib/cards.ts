@@ -2,6 +2,7 @@
 import "server-only";
 import { connection } from "next/server";
 import { db } from "./db";
+import { nextBox } from "./leitner";
 
 export type Card = {
   id: string;
@@ -23,6 +24,20 @@ export async function listCards(deckId: string): Promise<Card[]> {
     .order("id", { ascending: true });
   if (error) throw error;
   return data;
+}
+
+/**
+ * Apply an answer: read the card's current box from the DB (never trust the
+ * browser), compute the new box with the Leitner rules, save it immediately.
+ */
+export async function answerCard(cardId: string, correct: boolean): Promise<number> {
+  const { data, error } = await db().from("cards").select("box").eq("id", cardId).maybeSingle();
+  if (error) throw error;
+  if (!data) throw new Error(`Card ${cardId} not found`);
+  const box = nextBox(data.box, correct);
+  const { error: updateError } = await db().from("cards").update({ box }).eq("id", cardId);
+  if (updateError) throw updateError;
+  return box;
 }
 
 /** Insert a card in Box 1 (DB default). Input must already pass validateCard. */

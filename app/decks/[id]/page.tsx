@@ -28,6 +28,28 @@ async function DeckDetail({ params }: { params: Promise<{ id: string }> }) {
   return (
     <>
       <h1 className="text-3xl font-bold break-words">{deck.name}</h1>
+      {cards.length > 0 ? (
+        <Link
+          href={`/decks/${deck.id}/study`}
+          className="self-start rounded bg-neutral-900 px-4 py-2 text-white"
+        >
+          Study
+        </Link>
+      ) : (
+        <div className="flex flex-col gap-1">
+          <button
+            type="button"
+            disabled
+            aria-describedby="study-hint"
+            className="self-start rounded bg-neutral-900 px-4 py-2 text-white opacity-50"
+          >
+            Study
+          </button>
+          <p id="study-hint" className="text-sm text-neutral-600">
+            Add a card to start studying
+          </p>
+        </div>
+      )}
       <AddCardForm deckId={deck.id} />
       <section className="flex flex-col gap-3">
         <h2 className="text-xl font-semibold">

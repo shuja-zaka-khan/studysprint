@@ -1,6 +1,6 @@
 # 04: Study mode with Leitner boxes
 
-Status: todo
+Status: done
 Blocked by: 03
 GitHub issue: #5
 PRD: `docs/prd.md` (stories 5–6, AC-S1…S7, section 5)
