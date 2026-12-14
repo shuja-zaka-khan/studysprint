@@ -1,6 +1,6 @@
 # 06: Polished UI (frontend-design skill)
 
-Status: todo
+Status: done
 Blocked by: 03, 04, 05
 GitHub issue: #7
 PRD: `docs/prd.md` (all screens)

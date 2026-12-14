@@ -2,35 +2,56 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useReducer, useState, useTransition } from "react";
+import { useEffect, useReducer, useRef, useState, useTransition } from "react";
 import { answerCardAction } from "@/app/actions";
+import { BoxMeter } from "@/components/BoxMeter";
+import { FlashCard } from "@/components/FlashCard";
 import { initSession, isDone, sessionReducer } from "@/lib/study-session";
 
 export type StudyCard = { id: string; front: string; back: string; box: number };
 
 type Props = { deckId: string; cards: StudyCard[] }; // already in Leitner order
 
+const Check = () => (
+  <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4">
+    <path d="m3 8.5 3.2 3L13 4.5" fill="none" stroke="currentColor" strokeWidth="2" />
+  </svg>
+);
+const Again = () => (
+  <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4">
+    <path d="M3.5 8a4.5 4.5 0 1 0 1.4-3.3M3.5 2.5v2.6h2.6" fill="none" stroke="currentColor" strokeWidth="1.75" />
+  </svg>
+);
+
 export function StudySession({ deckId, cards }: Props) {
   const router = useRouter();
   const [state, dispatch] = useReducer(sessionReducer, cards.length, initSession);
   const [error, setError] = useState<string | null>(null);
   const [saving, startSaving] = useTransition();
+  const showRef = useRef<HTMLButtonElement>(null);
+  const gotRef = useRef<HTMLButtonElement>(null);
+  const doneRef = useRef<HTMLHeadingElement>(null);
+  const interacted = useRef(false);
+  const done = isDone(state);
 
-  if (isDone(state)) {
+  // Keep keyboard focus on the next useful element as the buttons swap out.
+  useEffect(() => {
+    if (!interacted.current) return;
+    if (done) doneRef.current?.focus();
+    else (state.revealed ? gotRef : showRef).current?.focus();
+  }, [done, state.revealed, state.index]);
+
+  if (done) {
     return (
-      <section className="flex flex-col gap-4">
-        <h2 className="text-2xl font-semibold">
+      <section className="flex flex-col gap-6 rounded-xl border border-ink/10 bg-stock p-6 sm:p-8">
+        <h2 ref={doneRef} tabIndex={-1} className="font-serif text-2xl font-semibold outline-none sm:text-3xl">
           Session complete: {state.gotIt} got it, {state.missed} missed
         </h2>
-        <div className="flex gap-3">
-          <button
-            type="button"
-            onClick={() => router.refresh()} // new server render = fresh, re-sorted session
-            className="rounded bg-neutral-900 px-4 py-2 text-white"
-          >
+        <div className="grid gap-3 sm:flex">
+          <button type="button" onClick={() => router.refresh()} className="btn btn-primary">
             Study again
           </button>
-          <Link href={`/decks/${deckId}`} className="rounded border border-neutral-300 px-4 py-2">
+          <Link href={`/decks/${deckId}`} className="btn btn-quiet">
             Back to deck
           </Link>
         </div>
@@ -39,6 +60,11 @@ export function StudySession({ deckId, cards }: Props) {
   }
 
   const card = cards[state.index];
+
+  function reveal() {
+    interacted.current = true;
+    dispatch({ type: "reveal" });
+  }
 
   function answer(correct: boolean) {
     setError(null);
@@ -50,46 +76,41 @@ export function StudySession({ deckId, cards }: Props) {
   }
 
   return (
-    <section className="flex flex-col gap-4">
-      <p className="text-sm text-neutral-600">
-        Card {state.index + 1} of {state.total} · Box {card.box}
-      </p>
-      <div className="flex min-h-40 flex-col gap-3 rounded border border-neutral-300 p-6">
-        <p className="text-xl break-words">{card.front}</p>
-        {state.revealed && (
-          <p className="border-t border-neutral-200 pt-3 text-xl break-words">{card.back}</p>
-        )}
+    <section className="flex flex-col gap-5">
+      <div className="flex items-center justify-between gap-4">
+        <p className="text-sm text-pencil">
+          Card {state.index + 1} of {state.total}
+        </p>
+        <BoxMeter box={card.box} />
       </div>
+      <FlashCard key={card.id} front={card.front} back={card.back} flipped={state.revealed} />
       {!state.revealed ? (
-        <button
-          type="button"
-          onClick={() => dispatch({ type: "reveal" })}
-          className="self-start rounded bg-neutral-900 px-4 py-2 text-white"
-        >
+        <button ref={showRef} type="button" onClick={reveal} className="btn btn-primary min-h-12 w-full">
           Show answer
         </button>
       ) : (
-        <div className="flex gap-3">
+        <div className="grid grid-cols-2 gap-3">
           <button
+            ref={gotRef}
             type="button"
             disabled={saving}
             onClick={() => answer(true)}
-            className="rounded bg-green-700 px-4 py-2 text-white disabled:opacity-50"
+            className="btn btn-primary min-h-12"
           >
-            Got it
+            <Check /> Got it
           </button>
           <button
             type="button"
             disabled={saving}
             onClick={() => answer(false)}
-            className="rounded bg-red-700 px-4 py-2 text-white disabled:opacity-50"
+            className="btn btn-quiet min-h-12"
           >
-            Missed it
+            <Again /> Missed it
           </button>
         </div>
       )}
       {error && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="field-error">
           {error}
         </p>
       )}
