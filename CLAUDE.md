@@ -24,7 +24,7 @@ Next.js (App Router, TypeScript), Tailwind, Supabase Postgres, Vitest. Deployed 
 
 ### Issue tracker
 
-Issues live in this repo's GitHub Issues, managed with the `gh` CLI. See `docs/agents/issue-tracker.md`.
+PRD and tickets live as local markdown (`docs/prd.md`, `docs/tickets/`), mirrored to GitHub Issues with the `gh` CLI. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
