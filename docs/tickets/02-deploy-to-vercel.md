@@ -1,6 +1,6 @@
 # 02: Deploy to Vercel
 
-Status: todo
+Status: done
 Blocked by: 01
 GitHub issue: #3
 PRD: `docs/prd.md` (AC-D1 on the live URL, AC-E2)
