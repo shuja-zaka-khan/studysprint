@@ -12,3 +12,27 @@ export function validateDeckName(raw: string): DeckNameResult {
   }
   return { ok: true, value };
 }
+
+export const CARD_SIDE_MAX = 200;
+
+export type CardInput = { front: string; back: string };
+export type CardErrors = { front?: string; back?: string };
+export type CardResult = { ok: true; value: CardInput } | { ok: false; errors: CardErrors };
+
+function checkSide(label: "Front" | "Back", value: string): string | undefined {
+  if (value.length === 0) return `${label} is required`;
+  if (value.length > CARD_SIDE_MAX) return `${label} must be ${CARD_SIDE_MAX} characters or fewer`;
+  return undefined;
+}
+
+export function validateCard(raw: CardInput): CardResult {
+  const front = raw.front.trim();
+  const back = raw.back.trim();
+  const errors: CardErrors = {};
+  const frontError = checkSide("Front", front);
+  const backError = checkSide("Back", back);
+  if (frontError) errors.front = frontError;
+  if (backError) errors.back = backError;
+  if (frontError || backError) return { ok: false, errors };
+  return { ok: true, value: { front, back } };
+}

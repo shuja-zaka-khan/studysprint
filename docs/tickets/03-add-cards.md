@@ -1,6 +1,6 @@
 # 03: Add cards to a deck, with validation
 
-Status: todo
+Status: done
 Blocked by: 01
 GitHub issue: #4
 PRD: `docs/prd.md` (stories 3–4, AC-C1…C5)
