@@ -1,9 +1,11 @@
-# Runs the unit tests and lint on every push and pull request.
+# Runs the unit tests and lint on every push to main and on every pull request
+# (a branch push with an open PR runs once, via pull_request).
 # Needs no secrets: the tests cover pure logic and never touch Supabase.
 name: Test
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 permissions:

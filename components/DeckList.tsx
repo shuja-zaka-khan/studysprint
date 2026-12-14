@@ -1,9 +1,6 @@
 import Link from "next/link";
 import { listDecks } from "@/lib/decks";
-
-function cardLabel(count: number) {
-  return `${count} ${count === 1 ? "card" : "cards"}`;
-}
+import { cardCountLabel } from "@/lib/format";
 
 export async function DeckList() {
   const decks = await listDecks();
@@ -21,7 +18,7 @@ export async function DeckList() {
             className="flex min-h-14 items-center justify-between gap-4 px-5 py-3 hover:bg-paper"
           >
             <span className="font-serif text-lg break-words">{deck.name}</span>
-            <span className="shrink-0 text-sm text-pencil">{cardLabel(deck.cardCount)}</span>
+            <span className="shrink-0 text-sm text-pencil">{cardCountLabel(deck.cardCount)}</span>
           </Link>
         </li>
       ))}

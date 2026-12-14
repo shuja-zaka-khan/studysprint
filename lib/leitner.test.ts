@@ -53,3 +53,13 @@ describe("orderForStudy", () => {
     expect(cards).toEqual(copy);
   });
 });
+
+describe("orderForStudy timestamp precision", () => {
+  it("orders by microseconds within the same millisecond, not by id", () => {
+    const cards = [
+      card("a-newer", 1, "2026-01-01T00:00:00.000300+00:00"),
+      card("z-older", 1, "2026-01-01T00:00:00.000100+00:00"),
+    ];
+    expect(orderForStudy(cards).map((c) => c.id)).toEqual(["z-older", "a-newer"]);
+  });
+});

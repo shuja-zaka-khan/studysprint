@@ -4,9 +4,12 @@
 
 type Props = { front: string; back: string; flipped: boolean };
 
-function Face({ label, text, side }: { label: string; text: string; side: "front" | "back" }) {
+type FaceProps = { label: string; text: string; side: "front" | "back"; hidden: boolean };
+
+function Face({ label, text, side, hidden }: FaceProps) {
   return (
     <div
+      aria-hidden={hidden}
       className={`flip-face flex min-h-64 flex-col overflow-hidden rounded-xl border border-ink/10 bg-stock shadow-[0_1px_0_rgba(31,36,48,0.06),0_12px_28px_-18px_rgba(31,36,48,0.45)] sm:aspect-[5/3] sm:min-h-0 ${
         side === "back" ? "flip-face-back" : ""
       }`}
@@ -26,12 +29,8 @@ export function FlashCard({ front, back, flipped }: Props) {
   return (
     <div className="flip-scene">
       <div className="flip-inner" data-flipped={flipped}>
-        <div aria-hidden={flipped} className="contents">
-          <Face label="Question" text={front} side="front" />
-        </div>
-        <div aria-hidden={!flipped} className="contents">
-          <Face label="Answer" text={back} side="back" />
-        </div>
+        <Face label="Question" text={front} side="front" hidden={flipped} />
+        <Face label="Answer" text={back} side="back" hidden={!flipped} />
       </div>
       {/* Announce the answer to screen readers when the card turns over. */}
       <p aria-live="polite" className="sr-only">

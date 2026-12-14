@@ -1,8 +1,10 @@
 "use client";
 
+import { unstable_rethrow } from "next/navigation";
 import { useReducer, useState, useTransition } from "react";
 import { deleteDeckAction } from "@/app/actions";
 import { confirmReducer, initialConfirm } from "@/lib/delete-confirm";
+import { cardCountLabel } from "@/lib/format";
 
 type Props = { deckId: string; cardCount: number };
 
@@ -15,9 +17,16 @@ export function DeleteDeckButton({ deckId, cardCount }: Props) {
     setError(null);
     dispatch("confirm");
     startTransition(async () => {
-      const result = await deleteDeckAction(deckId); // redirects to "/" on success
-      if (result?.error) {
-        setError(result.error);
+      let message: string | undefined;
+      try {
+        const result = await deleteDeckAction(deckId); // redirects to "/" on success
+        message = result?.error;
+      } catch (err) {
+        unstable_rethrow(err); // a redirect means success: let Next.js navigate
+        message = "Something went wrong. Please try again.";
+      }
+      if (message) {
+        setError(message);
         dispatch("failed");
       }
     });
@@ -32,7 +41,7 @@ export function DeleteDeckButton({ deckId, cardCount }: Props) {
   }
 
   const deleting = state === "deleting";
-  const cards = `${cardCount} ${cardCount === 1 ? "card" : "cards"}`;
+  const cards = cardCountLabel(cardCount);
 
   return (
     <div
