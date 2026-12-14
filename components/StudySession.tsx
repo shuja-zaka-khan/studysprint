@@ -69,9 +69,14 @@ export function StudySession({ deckId, cards }: Props) {
   function answer(correct: boolean) {
     setError(null);
     startSaving(async () => {
-      const result = await answerCardAction(card.id, correct);
-      if (result.ok) dispatch({ type: "answer", correct });
-      else setError(result.error);
+      try {
+        const result = await answerCardAction(card.id, correct);
+        if (result.ok) dispatch({ type: "answer", correct });
+        else setError(result.error);
+      } catch {
+        // Network failure: keep the session and let the student retry.
+        setError("Something went wrong. Please try again.");
+      }
     });
   }
 

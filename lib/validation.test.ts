@@ -81,3 +81,27 @@ describe("validateCard", () => {
     });
   });
 });
+
+describe("character counting (matches Postgres char_length)", () => {
+  const emoji = "🧪"; // one character, two UTF-16 code units
+
+  it("accepts a card side of 200 emoji", () => {
+    const side = emoji.repeat(200);
+    expect(validateCard({ front: side, back: "ok" })).toEqual({
+      ok: true,
+      value: { front: side, back: "ok" },
+    });
+  });
+
+  it("rejects a card side of 201 emoji", () => {
+    expect(validateCard({ front: "ok", back: emoji.repeat(201) })).toEqual({
+      ok: false,
+      errors: { back: "Back must be 200 characters or fewer" },
+    });
+  });
+
+  it("accepts a deck name of 80 emoji", () => {
+    const name = emoji.repeat(80);
+    expect(validateDeckName(name)).toEqual({ ok: true, value: name });
+  });
+});

@@ -29,14 +29,22 @@ export async function listCards(deckId: string): Promise<Card[]> {
 /**
  * Apply an answer: read the card's current box from the DB (never trust the
  * browser), compute the new box with the Leitner rules, save it immediately.
+ * The update only applies if the box is still the one we read, so two answers
+ * at once (two tabs, a retry) cannot silently overwrite each other.
  */
 export async function answerCard(cardId: string, correct: boolean): Promise<number> {
   const { data, error } = await db().from("cards").select("box").eq("id", cardId).maybeSingle();
   if (error) throw error;
   if (!data) throw new Error(`Card ${cardId} not found`);
   const box = nextBox(data.box, correct);
-  const { error: updateError } = await db().from("cards").update({ box }).eq("id", cardId);
+  const { data: updated, error: updateError } = await db()
+    .from("cards")
+    .update({ box })
+    .eq("id", cardId)
+    .eq("box", data.box)
+    .select("id");
   if (updateError) throw updateError;
+  if (updated.length === 0) throw new Error(`Card ${cardId} was answered elsewhere; try again`);
   return box;
 }
 
