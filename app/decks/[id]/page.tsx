@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AddCardForm } from "@/components/AddCardForm";
 import { CardList } from "@/components/CardList";
+import { DeleteDeckButton } from "@/components/DeleteDeckButton";
 import { listCards } from "@/lib/cards";
 import { getDeck } from "@/lib/decks";
 
@@ -56,6 +57,9 @@ async function DeckDetail({ params }: { params: Promise<{ id: string }> }) {
           Cards <span className="text-neutral-500">({cards.length})</span>
         </h2>
         <CardList cards={cards} />
+      </section>
+      <section className="mt-6 border-t border-neutral-200 pt-6">
+        <DeleteDeckButton deckId={deck.id} cardCount={cards.length} />
       </section>
     </>
   );

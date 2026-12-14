@@ -1,8 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { answerCard, createCard } from "@/lib/cards";
-import { createDeck } from "@/lib/decks";
+import { createDeck, deleteDeck } from "@/lib/decks";
 import { type CardErrors, validateCard, validateDeckName } from "@/lib/validation";
 
 // "use server" files may only export async functions, so this stays private.
@@ -71,4 +72,16 @@ export async function answerCardAction(cardId: string, correct: boolean): Promis
     console.error("answerCard failed", err);
     return { ok: false, error: GENERIC_ERROR };
   }
+}
+
+/** Delete a deck and its cards, then go to the deck list (PRD AC-X3). */
+export async function deleteDeckAction(deckId: string): Promise<{ error: string }> {
+  try {
+    await deleteDeck(deckId);
+  } catch (err) {
+    console.error("deleteDeck failed", err);
+    return { error: GENERIC_ERROR };
+  }
+  revalidatePath("/");
+  redirect("/"); // outside try: redirect works by throwing
 }

@@ -37,3 +37,9 @@ export async function createDeck(name: string): Promise<void> {
   const { error } = await db().from("decks").insert({ name });
   if (error) throw error;
 }
+
+/** Delete a deck; its cards go with it via `on delete cascade` in the schema. */
+export async function deleteDeck(id: string): Promise<void> {
+  const { error } = await db().from("decks").delete().eq("id", id);
+  if (error) throw error;
+}

@@ -1,6 +1,6 @@
 # 05: Delete a deck (with confirmation)
 
-Status: todo
+Status: done
 Blocked by: 01
 GitHub issue: #6
 PRD: `docs/prd.md` (story 7, AC-X1…X3; decision Q8)
