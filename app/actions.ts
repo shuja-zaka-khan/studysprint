@@ -1,8 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { createCard } from "@/lib/cards";
 import { createDeck } from "@/lib/decks";
-import { validateDeckName } from "@/lib/validation";
+import { type CardErrors, validateCard, validateDeckName } from "@/lib/validation";
 
 // "use server" files may only export async functions, so this stays private.
 const GENERIC_ERROR = "Something went wrong. Please try again.";
@@ -25,5 +26,30 @@ export async function createDeckAction(
   }
 
   revalidatePath("/");
+  return {};
+}
+
+export type CreateCardState = { errors?: CardErrors; error?: string; front?: string; back?: string };
+
+/** Bound to a deck id in the form: createCardAction.bind(null, deckId). */
+export async function createCardAction(
+  deckId: string,
+  _prev: CreateCardState,
+  formData: FormData,
+): Promise<CreateCardState> {
+  const front = String(formData.get("front") ?? "");
+  const back = String(formData.get("back") ?? "");
+  const result = validateCard({ front, back });
+  if (!result.ok) return { errors: result.errors, front, back };
+
+  try {
+    await createCard(deckId, result.value.front, result.value.back);
+  } catch (err) {
+    console.error("createCard failed", err);
+    return { error: GENERIC_ERROR, front, back };
+  }
+
+  revalidatePath(`/decks/${deckId}`);
+  revalidatePath("/"); // card counts on the deck list
   return {};
 }
