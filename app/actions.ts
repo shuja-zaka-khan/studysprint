@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createCard } from "@/lib/cards";
+import { answerCard, createCard } from "@/lib/cards";
 import { createDeck } from "@/lib/decks";
 import { type CardErrors, validateCard, validateDeckName } from "@/lib/validation";
 
@@ -52,4 +52,23 @@ export async function createCardAction(
   revalidatePath(`/decks/${deckId}`);
   revalidatePath("/"); // card counts on the deck list
   return {};
+}
+
+export type AnswerResult = { ok: true; box: number } | { ok: false; error: string };
+
+/**
+ * Save one study answer immediately (PRD AC-S3). Deliberately no revalidatePath:
+ * that would re-render the study page and reorder the cards mid-session, but the
+ * order must stay fixed until the session ends (PRD section 5). Pages that show
+ * boxes read fresh data on every request.
+ */
+export async function answerCardAction(cardId: string, correct: boolean): Promise<AnswerResult> {
+  if (typeof correct !== "boolean") return { ok: false, error: GENERIC_ERROR };
+  try {
+    const box = await answerCard(cardId, correct);
+    return { ok: true, box };
+  } catch (err) {
+    console.error("answerCard failed", err);
+    return { ok: false, error: GENERIC_ERROR };
+  }
 }
