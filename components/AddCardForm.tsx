@@ -16,8 +16,8 @@ type FieldProps = {
 function Field({ name, label, placeholder, defaultValue, error }: FieldProps) {
   const id = `card-${name}`;
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium">
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="font-bold">
         {label}
       </label>
       <textarea
@@ -28,10 +28,10 @@ function Field({ name, label, placeholder, defaultValue, error }: FieldProps) {
         placeholder={placeholder}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? `${id}-error` : undefined}
-        className="rounded border border-neutral-300 px-3 py-2"
+        className="field resize-y font-serif text-lg"
       />
       {error && (
-        <p id={`${id}-error`} role="alert" className="text-sm text-red-700">
+        <p id={`${id}-error`} role="alert" className="field-error">
           {error}
         </p>
       )}
@@ -46,8 +46,12 @@ export function AddCardForm({ deckId }: { deckId: string }) {
   );
 
   return (
-    <form action={formAction} className="flex flex-col gap-3" noValidate>
-      <h2 className="text-xl font-semibold">Add a card</h2>
+    <form
+      action={formAction}
+      className="flex flex-col gap-4 rounded-xl border border-ink/10 bg-stock p-5 sm:p-6"
+      noValidate
+    >
+      <h2 className="font-serif text-2xl font-semibold">Add a card</h2>
       <Field
         name="front"
         label="Front (question)"
@@ -63,15 +67,11 @@ export function AddCardForm({ deckId }: { deckId: string }) {
         error={state.errors?.back}
       />
       {state.error && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="field-error">
           {state.error}
         </p>
       )}
-      <button
-        type="submit"
-        disabled={pending}
-        className="self-start rounded bg-neutral-900 px-4 py-2 text-white disabled:opacity-50"
-      >
+      <button type="submit" disabled={pending} className="btn btn-primary sm:self-start">
         {pending ? "Saving…" : "Save card"}
       </button>
     </form>

@@ -10,10 +10,10 @@ export function CreateDeckForm() {
 
   return (
     <form action={formAction} className="flex flex-col gap-2" noValidate>
-      <label htmlFor="deck-name" className="text-sm font-medium">
+      <label htmlFor="deck-name" className="font-bold">
         New deck
       </label>
-      <div className="flex gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row">
         <input
           id="deck-name"
           name="name"
@@ -21,18 +21,14 @@ export function CreateDeckForm() {
           placeholder="e.g. Biology"
           aria-invalid={Boolean(state.error)}
           aria-describedby={state.error ? "deck-name-error" : undefined}
-          className="flex-1 rounded border border-neutral-300 px-3 py-2"
+          className="field sm:flex-1"
         />
-        <button
-          type="submit"
-          disabled={pending}
-          className="rounded bg-neutral-900 px-4 py-2 text-white disabled:opacity-50"
-        >
+        <button type="submit" disabled={pending} className="btn btn-primary">
           {pending ? "Creating…" : "Create deck"}
         </button>
       </div>
       {state.error && (
-        <p id="deck-name-error" role="alert" className="text-sm text-red-700">
+        <p id="deck-name-error" role="alert" className="field-error">
           {state.error}
         </p>
       )}

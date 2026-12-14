@@ -25,11 +25,7 @@ export function DeleteDeckButton({ deckId, cardCount }: Props) {
 
   if (state === "idle") {
     return (
-      <button
-        type="button"
-        onClick={() => dispatch("request")}
-        className="self-start rounded border border-red-700 px-4 py-2 text-red-700"
-      >
+      <button type="button" onClick={() => dispatch("request")} className="btn btn-danger">
         Delete deck
       </button>
     );
@@ -39,16 +35,20 @@ export function DeleteDeckButton({ deckId, cardCount }: Props) {
   const cards = `${cardCount} ${cardCount === 1 ? "card" : "cards"}`;
 
   return (
-    <div role="alertdialog" aria-labelledby="delete-question" className="flex flex-col gap-3">
-      <p id="delete-question" className="font-medium">
+    <div
+      role="alertdialog"
+      aria-labelledby="delete-question"
+      className="flex flex-col gap-4 rounded-xl border border-danger/40 bg-stock p-5"
+    >
+      <p id="delete-question" className="font-bold">
         Are you sure? This deletes the deck and all {cards}.
       </p>
-      <div className="flex gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:flex">
         <button
           type="button"
           onClick={confirmDelete}
           disabled={deleting}
-          className="rounded bg-red-700 px-4 py-2 text-white disabled:opacity-50"
+          className="btn btn-danger-solid"
         >
           {deleting ? "Deleting…" : "Yes, delete"}
         </button>
@@ -56,13 +56,13 @@ export function DeleteDeckButton({ deckId, cardCount }: Props) {
           type="button"
           onClick={() => dispatch("cancel")}
           disabled={deleting}
-          className="rounded border border-neutral-300 px-4 py-2 disabled:opacity-50"
+          className="btn btn-quiet"
         >
           Cancel
         </button>
       </div>
       {error && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="field-error">
           {error}
         </p>
       )}

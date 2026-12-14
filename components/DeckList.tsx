@@ -9,19 +9,19 @@ export async function DeckList() {
   const decks = await listDecks();
 
   if (decks.length === 0) {
-    return <p className="text-neutral-600">No decks yet. Create your first one above.</p>;
+    return <p className="text-pencil">No decks yet. Create your first one above.</p>;
   }
 
   return (
-    <ul className="divide-y divide-neutral-200 rounded border border-neutral-200">
+    <ul className="overflow-hidden rounded-xl border border-ink/10 bg-stock">
       {decks.map((deck) => (
-        <li key={deck.id}>
+        <li key={deck.id} className="border-b border-ink/10 last:border-b-0">
           <Link
             href={`/decks/${deck.id}`}
-            className="flex items-center justify-between px-4 py-3 hover:bg-neutral-50"
+            className="flex min-h-14 items-center justify-between gap-4 px-5 py-3 hover:bg-paper"
           >
-            <span className="font-medium break-words">{deck.name}</span>
-            <span className="text-sm text-neutral-600">{cardLabel(deck.cardCount)}</span>
+            <span className="font-serif text-lg break-words">{deck.name}</span>
+            <span className="shrink-0 text-sm text-pencil">{cardLabel(deck.cardCount)}</span>
           </Link>
         </li>
       ))}
