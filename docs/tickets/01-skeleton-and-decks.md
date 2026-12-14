@@ -1,6 +1,6 @@
 # 01: App skeleton + create and list decks
 
-Status: todo
+Status: done
 Blocked by: none
 GitHub issue: #2
 PRD: `docs/prd.md` (stories 1–2, AC-D1…D6, AC-E1, AC-E2, section 4)
